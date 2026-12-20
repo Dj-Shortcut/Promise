@@ -67,3 +67,11 @@ Found a case we missed? Open an issue with the cart, coupons, expected result an
 ## License
 
 VibeCheck is released under the [MIT License](LICENSE).
+
+## Second example · Clip duration
+
+Run `node duration.js 3000` to reproduce a synthetic boundary failure. Selection accepts a 3,000 ms clip but processing requires 3,120 ms. All 120 integer durations from 3,000 through 3,119 fail. Run `node duration.js 3120` to check the repair. A minimum above 15,000 leaves no selected clips and returns UNKNOWN.
+
+This example enumerates 0–15,000 ms inclusive in 1 ms steps. It checks a single implication, so a stricter selection threshold can also pass. It has no Lean proof or connection to a production application.
+
+Both demos use [checkFinite](finite.js). A trusted adapter supplies a finite iterable, unique labels and a synchronous evaluation function returning one boolean per rule or null when inapplicable. The checker counts each failure and retains the first lowest-ranked example. Adapters own domain coverage and must supply stable snapshots.
