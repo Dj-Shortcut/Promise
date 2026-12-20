@@ -18,7 +18,7 @@ console.log(version);
 assert.match(version,/version 4\.14\.0,/);
 const axioms=run(['Checkout.lean']);
 console.log(axioms);
-assert.equal(axioms,"'VC.checkoutRules' depends on axioms: [propext, Quot.sound]\n'VC.uncappedFails' does not depend on any axioms");
+assert.equal(axioms,"'Promise.checkoutRules' depends on axioms: [propext, Quot.sound]\n'Promise.uncappedFails' does not depend on any axioms");
 const inputs=[],expected=[];
 for(let i=0;i<7776;i++){
   const q=Array.from({length:5},(_,j)=>Math.floor(i/6**j)%6);

@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'), vm=require('node:vm');
 const elements={};
 const run=vm.createContext({document:{getElementById:id=>elements[id]??={scrollIntoView(){},reset(){}}}});
-for(const [,s] of require('fs').readFileSync('VibeCheck.html','utf8').matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(s,run);
+for(const [,s] of require('fs').readFileSync('Promise.html','utf8').matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(s,run);
 elements.verify.onclick();
 assert.match(elements.report.innerHTML,/2\/5/);
 for(let i=1;i<=3;i++){

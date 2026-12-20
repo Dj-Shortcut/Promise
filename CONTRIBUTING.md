@@ -1,4 +1,4 @@
-# Contributing to VibeCheck
+# Contributing to Promise
 
 Start with a small reproducible rule. For checkout, include quantities in catalog order, coupon codes, contract settings and the expected amount in cents. For another domain, specify units and the exact range of inputs. Use synthetic data only.
 

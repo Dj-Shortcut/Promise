@@ -1,16 +1,16 @@
-# VibeCheck (VC)
+# Promise
 
 **Can two valid coupons break a checkout?** Try both 30% codes on a €100 cart. The store promises a 50% discount cap. The first implementation takes €60 off.
 
-VibeCheck finds that cart, shows you how to reproduce it, and checks the repair. This small vinyl store demonstrates how a Lean 4 proof and an exhaustive JavaScript check can answer different questions about the same business rules.
+Promise finds that cart, shows you how to reproduce it, and checks the repair. This small vinyl store demonstrates how a Lean 4 proof and an exhaustive JavaScript check can answer different questions about the same business rules.
 
-[Try the live demo](https://dj-shortcut.github.io/VibeCheck/VibeCheck.html) · [Download the interactive demo](https://github.com/Dj-Shortcut/VibeCheck/raw/refs/heads/main/VibeCheck.html) · [Watch the 29-second test](demo/VC-test.mp4) · [Read the Lean proof](Checkout.lean)
+[Try the live demo](https://dj-shortcut.github.io/Promise/Promise.html) · [Download the interactive demo](https://github.com/Dj-Shortcut/Promise/raw/refs/heads/main/Promise.html) · [Watch the 16-second demo](demo/Promise-test.mp4) · [Read the Lean proof](Checkout.lean)
 
-[![Shortcut Records checkout showing a failed rule and a cart that reproduces it](demo/checkout.jpg)](demo/VC-test.mp4)
+[![Shortcut Records checkout showing a failed rule and a cart that reproduces it](demo/checkout.jpg)](demo/Promise-test.mp4)
 
 ## Try it in a minute
 
-Use the live demo or open the downloaded **VibeCheck.html** in a browser. Everything runs locally. No account, server or payment details required.
+Use the live demo or open the downloaded **Promise.html** in a browser. Everything runs locally. No account, server or payment details required.
 
 1. Click **Verify application**. Two of five rules pass.
 2. Click **Replay** next to a failure. The store loads the exact cart and coupons that triggered it.
@@ -29,21 +29,21 @@ The browser lets you change the discount cap, shipping threshold and fee. **Expo
 
 ## What is actually verified?
 
-**Lean checks the repaired mathematical model.** [VC.checkoutRules](Checkout.lean) covers natural-number amounts in cents, with a discount cap from 0 to 100 percent. It proves that the discount cannot exceed the gross amount, totals balance, the cap holds, both shipping branches respect the discounted subtotal for nonempty carts, and a zero gross amount blocks checkout. A separate theorem refutes the uncapped calculation on a €100 cart.
+**Lean checks the repaired mathematical model.** [Promise.checkoutRules](Checkout.lean) covers natural-number amounts in cents, with a discount cap from 0 to 100 percent. It proves that the discount cannot exceed the gross amount, totals balance, the cap holds, both shipping branches respect the discounted subtotal for nonempty carts, and a zero gross amount blocks checkout. A separate theorem refutes the uncapped calculation on a €100 cart.
 
 **Node compares the implementations.** [lean-check.js](lean-check.js) checks the expected axioms and compares six fields from the executable Lean model and the repaired JavaScript checkout at the default settings. Five titles with six quantities each and four coupon combinations give **6⁵ × 4 = 31,104 cases**. The [build report](proof-report.json) records the Lean version, assumptions and input hashes.
 
 **The browser checks JavaScript only.** It uses the same [checkout function](engine.js) as the cart. A failing input blocks the demo gate. If no input exercises a rule, the result is UNKNOWN and approval stays blocked.
 
-The theorem starts with a gross amount and coupon count. Catalog pricing, coupon decoding, JavaScript execution, the interface and payment processing are outside the proof. Matching every demo case gives finite evidence of agreement. VibeCheck does not verify arbitrary websites or enforce production deployments.
+The theorem starts with a gross amount and coupon count. Catalog pricing, coupon decoding, JavaScript execution, the interface and payment processing are outside the proof. Matching every demo case gives finite evidence of agreement. Promise does not verify arbitrary websites or enforce production deployments.
 
 ## Run the checks yourself
 
 Install [Node.js 22+](https://nodejs.org/) and [elan](https://github.com/leanprover/elan). The [toolchain file](lean-toolchain) selects Lean 4.14.0. There are no npm dependencies.
 
 ```sh
-git clone https://github.com/Dj-Shortcut/VibeCheck.git
-cd VibeCheck
+git clone https://github.com/Dj-Shortcut/Promise.git
+cd Promise
 npm test
 ```
 
@@ -66,7 +66,7 @@ Found a case we missed? Open an issue with the cart, coupons, expected result an
 
 ## License
 
-VibeCheck is released under the [MIT License](LICENSE).
+Promise is released under the [MIT License](LICENSE).
 
 ## Second example · Clip duration
 
