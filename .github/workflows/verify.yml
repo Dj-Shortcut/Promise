@@ -19,3 +19,16 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run test:browser
+  archive:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash scripts/package.sh
+      - uses: actions/upload-artifact@v6
+        with:
+          name: promise-${{ matrix.os }}
+          path: dist/promise-*.tar.gz*
+          if-no-files-found: error
