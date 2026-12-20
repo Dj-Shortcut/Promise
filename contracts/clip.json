@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "domain": {"unit": "ms", "min": 0, "max": 15000},
+  "rules": [
+    {"id": "clip.processing-minimum", "when": "accepted", "op": ">=", "value": 3120}
+  ]
+}

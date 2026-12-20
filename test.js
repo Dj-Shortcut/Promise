@@ -25,4 +25,5 @@ a.equal(finite({...sample,cases:[]}).approved,false);
 a.throws(()=>finite({...sample,labels:[]}));
 for(const checks of [[undefined],['PASS'],[],[true,true],new Array(1)])
   a.throws(()=>finite({...sample,evaluate:()=>({checks})}));
+require('./contract.test');
 console.log('Checks passed');
