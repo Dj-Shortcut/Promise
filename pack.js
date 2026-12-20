@@ -8,4 +8,7 @@ if(fs.existsSync('proof-report.json')){
  }
  page=page.replace(/<p id="proof">.*?<\/p>/,'<p>Build check · Lean 4.14.0 checked VC.checkoutRules for the repaired pricing model and VC.uncappedFails for stacked coupons. The repaired JavaScript matched the model on 31,104 cases at the original 50% / €50 / €4.99 settings. Browser edits run JavaScript only. The UI, JavaScript translation and deployment are outside the proof.</p>');
 }
-fs.writeFileSync('VibeCheck.html',page.replace('<script src="engine.js"></script>',()=>'<script>'+fs.readFileSync('engine.js','utf8')+'</script>'));
+for (const file of ['finite.js','engine.js']) {
+  page=page.replace(`<script src="${file}"></script>`,()=>'<script>'+fs.readFileSync(file,'utf8')+'</script>');
+}
+fs.writeFileSync('VibeCheck.html', page);

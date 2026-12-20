@@ -24,7 +24,47 @@
 <details><summary>Lean 4 · Proof scope and build results</summary><p>Build check · Lean 4.14.0 checked VC.checkoutRules for the repaired pricing model and VC.uncappedFails for stacked coupons. The repaired JavaScript matched the model on 31,104 cases at the original 50% / €50 / €4.99 settings. Browser edits run JavaScript only. The UI, JavaScript translation and deployment are outside the proof.</p></details><footer>Scope · 5 records × 0–5 copies each · 4 coupon combinations · integer cents
 <span>Local only · No payment, browser or backend verification</span></footer></main>
 <script>'use strict';
+
+// Each case returns one boolean per rule. null means the rule does not apply.
+// Domain adapters supply the complete input stream and stable evidence snapshots.
+function checkFinite({labels, cases, evaluate, snapshot, rank = () => 0}) {
+  if (!Array.isArray(labels) || !labels.length ||
+      new Set(labels).size !== labels.length ||
+      !Array.from(labels).every(x => typeof x === 'string' && x.trim())) {
+    throw new TypeError('Expected unique nonempty rule labels');
+  }
+  const results = labels.map(label => ({label, failures:0, applicable:0, example:null}));
+  const scores = labels.map(() => Infinity);
+  let count = 0;
+  for (const input of cases) {
+    const {checks, output} = evaluate(input);
+    if (!Array.isArray(checks) || checks.length !== results.length)
+      throw new TypeError('Expected one result per rule');
+    count++;
+    for (let i=0; i<checks.length; i++) {
+      const ok = checks[i];
+      if (ok === null) continue;
+      if (typeof ok !== 'boolean') throw new TypeError('Invalid verdict');
+      const rule = results[i];
+      rule.applicable++;
+      if (ok) continue;
+      rule.failures++;
+      const score = rank(input, output, i);
+      if (!Number.isFinite(score)) throw new TypeError('Invalid example rank');
+      if (score < scores[i]) {
+        scores[i] = score;
+        rule.example = snapshot(input, output, i);
+        if (rule.example == null) throw new TypeError('Missing failure evidence');
+      }
+    }
+  }
+  for (const r of results) r.status = r.failures ? 'FAIL' : r.applicable ? 'PASS' : 'UNKNOWN';
+  return {count, results, approved:results.every(r => r.status === 'PASS')};
+}
+if (typeof module !== 'undefined') module.exports = checkFinite;
+</script><script>'use strict';
 const Engine = (() => {
+  const run = typeof module !== 'undefined' ? require('./finite') : checkFinite;
   const catalog = [
     ['Midnight Frequencies',2499],['Artificial Memories',3499],
     ['Afterhours',5000],['Warehouse Sessions',1999],['Sampler',1000]
@@ -54,39 +94,31 @@ const Engine = (() => {
   }
   function verify(c=standard,b=original) {
     validate(c,b);
-    const results = labels.map(label=>({label,failures:0,applicable:0,example:null}));
-    const q = Array(catalog.length).fill(0);
-    let count=0;
-    for(let i=0;i<6**q.length;i++){
-      let k=i, gross=0;
-      for(let j=0;j<q.length;j++){
-        q[j]=k%6; k=Math.floor(k/6); gross+=q[j]*catalog[j][1];
-      }
-      for(let m=0;m<4;m++){
-        count++;
-        const out=checkout(q,m,c,b);
-        const net=gross-out.discount;
-        const checks=[
-          out.total>=0,
-          out.discount*100<=gross*c.cap,
-          gross && net>=c.threshold ? out.shipping===0:null,
-          gross && net<c.threshold ? out.shipping===c.fee:null,
-          !gross ? !out.allowed:null
-        ];
-        checks.forEach((ok,j)=>{
-          if(ok===null)return;
-          const r=results[j]; r.applicable++;
-          if(!ok){
-            r.failures++;
-            const target=[0,10000,c.threshold,6000,0][j];
-            if(!r.example || Math.abs(gross-target)<Math.abs(r.example.out.gross-target))
-              r.example={q:q.slice(),m,out};
-          }
-        });
+    const targets = [0,10000,c.threshold,6000,0];
+    function* carts() {
+      for (let i=0; i<6**catalog.length; i++) {
+        const q = catalog.map((_,j) => Math.floor(i/6**j)%6);
+        const gross = q.reduce((sum,n,j) => sum+n*catalog[j][1],0);
+        for (let m=0; m<4; m++) yield {q,m,gross};
       }
     }
-    for(const r of results) r.status=r.failures?'FAIL':r.applicable?'PASS':'UNKNOWN';
-    return {contract:{...c},bugs:b.slice(),catalog,count,results,approved:results.every(r=>r.status==='PASS')};
+    const report = run({
+      labels, cases:carts(),
+      evaluate({q,m,gross}) {
+        const out = checkout(q,m,c,b);
+        const net = gross-out.discount;
+        return {output:out, checks:[
+          out.total >= 0,
+          out.discount*100 <= gross*c.cap,
+          gross && net>=c.threshold ? out.shipping===0 : null,
+          gross && net<c.threshold ? out.shipping===c.fee : null,
+          !gross ? !out.allowed : null
+        ]};
+      },
+      rank:({gross},out,i) => Math.abs(gross-targets[i]),
+      snapshot:({q,m},out) => ({q:q.slice(),m,out})
+    });
+    return {contract:{...c},bugs:b.slice(),catalog,...report};
   }
   return {verify,checkout,catalog,labels,faults,original,standard,validate};
 })();

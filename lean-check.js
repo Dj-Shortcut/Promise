@@ -34,7 +34,7 @@ assert.ok(rows.startsWith(axioms+'\n'));
 const outputs=rows.slice(axioms.length+1).split('\n');
 assert.equal(outputs.length,expected.length);
 outputs.forEach((v,i)=>assert.equal(v,expected[i],'Mismatch at '+i+' input '+inputs[i]));
-const hashes=Object.fromEntries(['Checkout.lean','engine.js','candidate.json','lean-check.js'].map(f=>
+const hashes=Object.fromEntries(['Checkout.lean','finite.js','engine.js','candidate.json','lean-check.js'].map(f=>
   [f,require('node:crypto').createHash('sha256').update(fs.readFileSync(f)).digest('hex')]));
 fs.writeFileSync('proof-report.json',JSON.stringify({version,axioms,hashes,contract:c,matched:outputs.length},null,2)+'\n');
 console.log('PASS   Lean model and repaired JavaScript agree on all '+outputs.length+' cases.');

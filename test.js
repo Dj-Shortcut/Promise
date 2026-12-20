@@ -10,4 +10,19 @@ a.equal(e.verify({...e.standard,threshold:999999},clean).results[2].status,'UNKN
 a.throws(()=>e.verify({...e.standard,cap:101}));
 a.equal(e.checkout([0,0,1,0,0],0,e.standard,clean).shipping,0);
 a.equal(e.checkout([1,0,0,0,0],3,e.standard,clean).discount,1249);
+const finite = require('./finite');
+const duration = require('./duration');
+const broken = duration();
+a.equal(broken.count,15001);
+a.equal(broken.results[0].failures,120);
+a.deepEqual(broken.results[0].example,{ms:3000,selectionMin:3000,processingMin:3120,shortBy:120});
+a.equal(duration(3119).results[0].failures,1);
+a.equal(duration(3120).approved,true);
+a.equal(duration(15001).results[0].status,'UNKNOWN');
+a.equal(duration(15001).approved,false);
+const sample = {labels:['rule'],cases:[1],evaluate:()=>({checks:[true]})};
+a.equal(finite({...sample,cases:[]}).approved,false);
+a.throws(()=>finite({...sample,labels:[]}));
+for(const checks of [[undefined],['PASS'],[],[true,true],new Array(1)])
+  a.throws(()=>finite({...sample,evaluate:()=>({checks})}));
 console.log('Checks passed');
