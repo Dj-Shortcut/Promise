@@ -144,3 +144,45 @@ pub fn duration(minimum: u64) -> Result<Value> {
         json!({"domain":{"unit":"ms","step":1,"min":c.domain.min,"max":c.domain.max},"selectionMin":minimum,"processingMin":limit,"count":report["count"],"results":report["results"],"approved":report["approved"]}),
     )
 }
+
+// Generate obligations for a closed, inclusive interval adapter only.
+// User strings never become identifiers, tactics or executable terms.
+impl Contract {
+    pub fn lean(&self, unit: Unit, low: u64, high: u64) -> Result<String> {
+        self.validate()?;
+        if low > high || high > SAFE || unit != self.domain.unit {
+            return Err("Invalid interval or mismatched unit".into());
+        }
+        let Domain { min, max, .. } = self.domain;
+        let mut source = format!(
+            "import Std\n\n-- Inclusive interval in {}\nnamespace Promise.Generated\n\n",
+            json!(unit)
+        );
+        for (i, r) in self.rules.iter().enumerate() {
+            let op = match r.op {
+                Op::Ge => "≥",
+                Op::Gt => ">",
+                Op::Le => "≤",
+                Op::Lt => "<",
+                Op::Eq => "=",
+                Op::Ne => "≠",
+            };
+            let accepted = format!("({low} ≤ x ∧ x ≤ {high})");
+            let condition = match r.when {
+                Decision::Accepted => accepted,
+                Decision::Rejected => format!("¬ {accepted}"),
+            };
+            let premise = format!("{min} ≤ x ∧ x ≤ {max} ∧ {condition}");
+            // An unexercised branch must never pass by vacuous implication.
+            source.push_str(&format!("-- {}\ntheorem rule{i} :\n    (∃ x : Nat, {premise}) ∧\n    (∀ x : Nat, {premise} → x {op} {}) := by\n  constructor\n  · ",r.id,r.value));
+            let witness = match r.when {
+                Decision::Accepted => min.max(low),
+                Decision::Rejected if min >= low && min <= high => max,
+                Decision::Rejected => min,
+            };
+            source.push_str(&format!("exact ⟨{witness}, by decide⟩\n  · intro x h\n    omega\n\n#print axioms rule{i}\n\n"));
+        }
+        source.push_str("end Promise.Generated\n");
+        Ok(source)
+    }
+}

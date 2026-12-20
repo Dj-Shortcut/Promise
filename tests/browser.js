@@ -26,6 +26,16 @@ const { pathToFileURL } = require("node:url");
       await page.fill("#cap", "25");
       await page.click("#edit button");
       assert.match(await page.innerText("#terms"), /25%/);
+      const [download] = await Promise.all([
+        page.waitForEvent("download"),
+        page.click("#save"),
+      ]);
+      const exported = JSON.parse(
+        require("node:fs").readFileSync(await download.path()),
+      );
+      assert.equal(exported.contract.cap, 25);
+      assert.equal(exported.approved, true);
+      assert.equal(exported.count, 31104);
       await page.click("#reset");
       assert.match(await page.innerText("#report"), /Awaiting/);
       assert.deepEqual(errors, []);

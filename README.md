@@ -8,6 +8,10 @@ Promise finds that cart, shows you how to reproduce it, and checks the repair. T
 
 [![Shortcut Records checkout showing a failed rule and a cart that reproduces it](demo/checkout.jpg)](demo/Promise-test.mp4)
 
+## Standalone CLI
+
+[Install, replay a failure and generate Lean statements](CLI.md). The [verification workflow](https://github.com/Dj-Shortcut/Promise/actions/workflows/verify.yml) packages binaries for Linux and macOS. Run `promise demo` to see the three checkout failures or `promise duration 3000` to reproduce a short clip. Both examples work offline without a server.
+
 ## Try it in a minute
 
 Use the live demo or open the downloaded **Promise.html** in a browser. Everything runs locally. No account, server or payment details required.
@@ -59,13 +63,17 @@ cargo build --release --locked
 ./target/release/promise candidate.json --html > report.html
 ```
 
-The broken fixture exits with status 1, the clean fixture exits with status 0, and invalid input exits with status 2. The CLI recomputes results from the contract and fault switches. It ignores previously recorded verdicts.
+The broken fixture exits with status 1, the clean fixture exits with status 0, invalid input exits with status 2, and uncovered rules without failures exit with status 3. The CLI recomputes results from the contract and fault switches. It ignores previously recorded verdicts.
 
 ## Contributing
 
 See the [v0.3 roadmap](ROADMAP.md) and [contributor guide](CONTRIBUTING.md).
 
 Found a case we missed? Open an issue with the cart, coupons, expected result and exported JSON. For a new rule, include a failing example, a regression test and a description of which part Lean should prove. Edit the [template](web/template.html), [TypeScript UI](web/ui.ts) or [Rust checkout](src/checkout.rs), then run `npm test` to regenerate the standalone page.
+
+## Research notes
+
+[Reviewing ambiguous requirements](docs/review.md) and [TypeScript translation boundaries](docs/translation.md) describe proposed designs. Neither feature is enabled.
 
 ## License
 
@@ -79,7 +87,7 @@ Promise is released under the [MIT License](LICENSE).
 
 Run `./target/release/promise duration 3000` to reproduce a synthetic boundary failure. Selection accepts a 3,000 ms clip but processing requires 3,120 ms. All 120 integer durations from 3,000 through 3,119 fail. Run `./target/release/promise duration 3120` to check the repair. A minimum above 15,000 leaves no selected clips and returns UNKNOWN.
 
-This example enumerates 0–15,000 ms inclusive in 1 ms steps. It checks a single implication, so a stricter selection threshold can also pass. It has no Lean proof or connection to a production application.
+This example enumerates 0–15,000 ms inclusive in 1 ms steps. It checks a single implication, so a stricter selection threshold can also pass. Lean checks the [repaired interval model](proofs/Clip.lean). The finite check remains a separate test of a synthetic fixture.
 
 Both demos use [Rust rule aggregation](src/lib.rs). The former internal finite.js API has been removed. The Node contract adapter forwards decisions to Rust via WebAssembly. The checker counts each failure and retains the first lowest-ranked example. Adapters own domain coverage and must supply stable snapshots.
 

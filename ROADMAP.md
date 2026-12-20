@@ -18,6 +18,8 @@ For the duration example, a selector accepts a 3,000 ms clip while processing ne
 
 ## Research after v0.3
 
+See the [review flow](docs/review.md) and [translation design](docs/translation.md). These are research deliverables, not implemented product features.
+
 - [Review ambiguous requirements](https://github.com/Dj-Shortcut/Promise/issues/8) using contrasting examples. Require explicit review when a proposed fix weakens a contract.
 - [Explore TypeScript and agent integrations](https://github.com/Dj-Shortcut/Promise/issues/9) with an explicit unsupported subset and independent verification.
 

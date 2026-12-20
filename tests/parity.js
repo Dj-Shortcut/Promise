@@ -16,7 +16,12 @@ try {
     fs.writeFileSync(file, JSON.stringify(expected));
     const native = spawnSync(binary, [file], { encoding: "utf8" });
     assert.equal(native.status, expected.approved ? 0 : 1, native.stderr);
-    assert.deepEqual(JSON.parse(native.stdout), expected);
+    const actual = JSON.parse(native.stdout);
+    for (const rule of actual.results) {
+      if (rule.status === "FAIL") assert.ok(rule.evidence.replay);
+      delete rule.evidence; // CLI-only explanation
+    }
+    assert.deepEqual(actual, expected);
   }
   fs.writeFileSync(file, "{}");
   assert.equal(spawnSync(binary, [file]).status, 2);
