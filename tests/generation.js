@@ -62,3 +62,27 @@ for (const args of [["demo"], ["duration", "3000"]]) {
   }
 }
 console.log("Lean fixtures, rejection checks and four CLI replays passed");
+
+// A singleton accepted interval makes every supported comparison easy to audit.
+const expressions = [
+  [">", 4],
+  [">=", 5],
+  ["==", 5],
+  ["!=", 4],
+  ["<=", 5],
+  ["<", 6],
+];
+const comparisons = {
+  version: 1,
+  domain: { unit: "count", min: 0, max: 10 },
+  rules: expressions.map(([op, value], i) => ({
+    id: "operator." + i,
+    when: "accepted",
+    op,
+    value,
+  })),
+};
+fs.writeFileSync("dist/Ops.json", JSON.stringify(comparisons));
+const ops = invoke(binary, ["lean", "dist/Ops.json", "count", "5", "5"]);
+fs.writeFileSync("dist/Ops.lean", ops);
+assert.doesNotMatch(invoke("lean", ["dist/Ops.lean"]), /sorry|admit/i);
