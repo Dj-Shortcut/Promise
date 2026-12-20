@@ -60,6 +60,8 @@ The first command deliberately exits with status 1. The second exits with status
 
 ## Contributing
 
+See the [v0.3 roadmap](ROADMAP.md) and [contributor guide](CONTRIBUTING.md).
+
 Found a case we missed? Open an issue with the cart, coupons, expected result and exported JSON. For a new rule, include a failing example, a regression test and a description of which part Lean should prove. Edit [index.html](index.html) and [engine.js](engine.js), then run `npm test` to regenerate the standalone page.
 
 ## License
