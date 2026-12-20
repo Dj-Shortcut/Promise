@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "target":"ES2022", "module":"none", "lib":["ES2022","DOM"],
+    "strict":true, "noEmitOnError":true, "outDir":"dist"
+  },
+  "include":["web/*.ts"]
+}

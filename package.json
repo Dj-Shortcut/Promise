@@ -3,7 +3,13 @@
   "version": "0.2.0",
   "private": true,
   "scripts": {
-    "test": "node lean-check.js && node test.js && node pack.js && node smoke.js && node cli.js candidate.json"
+    "build": "cargo build --locked --release && cargo build --locked --release --lib --target wasm32-unknown-unknown && tsc",
+    "test": "npm run build && cargo test --locked && node lean-check.js && node test.js && node tests/parity.js && node pack.js && node smoke.js && node cli.js candidate.json",
+    "test:browser": "node tests/browser.js"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "playwright-core": "1.66.1",
+    "typescript": "5.9.3"
+  }
 }

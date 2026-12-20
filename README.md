@@ -2,7 +2,7 @@
 
 **Can two valid coupons break a checkout?** Try both 30% codes on a €100 cart. The store promises a 50% discount cap. The first implementation takes €60 off.
 
-Promise finds that cart, shows you how to reproduce it, and checks the repair. This small vinyl store demonstrates how a Lean 4 proof and an exhaustive JavaScript check can answer different questions about the same business rules.
+Promise finds that cart, shows you how to reproduce it, and checks the repair. This small vinyl store demonstrates how a Lean 4 proof and an exhaustive Rust check can answer different questions about the same business rules.
 
 [Try the live demo](https://dj-shortcut.github.io/Promise/Promise.html) · [Download the interactive demo](https://github.com/Dj-Shortcut/Promise/raw/refs/heads/main/Promise.html) · [Watch the 16-second demo](demo/Promise-test.mp4) · [Read the Lean proof](Checkout.lean)
 
@@ -31,38 +31,41 @@ The browser lets you change the discount cap, shipping threshold and fee. **Expo
 
 **Lean checks the repaired mathematical model.** [Promise.checkoutRules](Checkout.lean) covers natural-number amounts in cents, with a discount cap from 0 to 100 percent. It proves that the discount cannot exceed the gross amount, totals balance, the cap holds, both shipping branches respect the discounted subtotal for nonempty carts, and a zero gross amount blocks checkout. A separate theorem refutes the uncapped calculation on a €100 cart.
 
-**Node compares the implementations.** [lean-check.js](lean-check.js) checks the expected axioms and compares six fields from the executable Lean model and the repaired JavaScript checkout at the default settings. Five titles with six quantities each and four coupon combinations give **6⁵ × 4 = 31,104 cases**. The [build report](proof-report.json) records the Lean version, assumptions and input hashes.
+**Node compares the implementations.** [lean-check.js](lean-check.js) checks the expected axioms and compares six fields from the executable Lean model and the repaired Rust checkout compiled to WebAssembly at the default settings. Five titles with six quantities each and four coupon combinations give **6⁵ × 4 = 31,104 cases**. The [build report](proof-report.json) records the Lean version, assumptions and input hashes.
 
-**The browser checks JavaScript only.** It uses the same [checkout function](engine.js) as the cart. A failing input blocks the demo gate. If no input exercises a rule, the result is UNKNOWN and approval stays blocked.
+**The browser runs finite checks in WebAssembly.** It uses the same [checkout function](src/checkout.rs) as the cart. A failing input blocks the demo gate. If no input exercises a rule, the result is UNKNOWN and approval stays blocked.
 
-The theorem starts with a gross amount and coupon count. Catalog pricing, coupon decoding, JavaScript execution, the interface and payment processing are outside the proof. Matching every demo case gives finite evidence of agreement. Promise does not verify arbitrary websites or enforce production deployments.
+The theorem starts with a gross amount and coupon count. Catalog pricing, coupon decoding, Rust and WebAssembly execution, the interface and payment processing are outside the proof. Matching every demo case gives finite evidence of agreement. Promise does not verify arbitrary websites or enforce production deployments.
 
 ## Run the checks yourself
 
-Install [Node.js 22+](https://nodejs.org/) and [elan](https://github.com/leanprover/elan). The [toolchain file](lean-toolchain) selects Lean 4.14.0. There are no npm dependencies.
+Install [Node.js 22+](https://nodejs.org/) and [elan](https://github.com/leanprover/elan). The [toolchain file](lean-toolchain) selects Lean 4.14.0. Install stable Rust with rustup. TypeScript and Playwright are development dependencies. The standalone HTML embeds the compiled Rust engine and requires no installation.
 
 ```sh
 git clone https://github.com/Dj-Shortcut/Promise.git
 cd Promise
+rustup target add wasm32-unknown-unknown
+npm ci
 npm test
 ```
 
 This checks the Lean proofs, compares the two implementations, runs regression tests, rebuilds the offline demo and exercises the UI handlers with a DOM stub. The [CI workflow](.github/workflows/verify.yml) checks the repaired [candidate](candidate.json). The interactive tutorial deliberately starts with three faults enabled.
 
-For a faster JavaScript-only check, run the CLI against a fixture or an exported report.
+To use just the native Rust CLI, build with Cargo. Node and Lean are only required for the full verification pipeline. Run from the repository root.
 
 ```sh
-node cli.js broken.json
-node cli.js candidate.json --html > report.html
+cargo build --release --locked
+./target/release/promise broken.json
+./target/release/promise candidate.json --html > report.html
 ```
 
-The first command deliberately exits with status 1. The second exits with status 0. The CLI recomputes results from the contract and fault switches. It ignores previously recorded verdicts.
+The broken fixture exits with status 1, the clean fixture exits with status 0, and invalid input exits with status 2. The CLI recomputes results from the contract and fault switches. It ignores previously recorded verdicts.
 
 ## Contributing
 
 See the [v0.3 roadmap](ROADMAP.md) and [contributor guide](CONTRIBUTING.md).
 
-Found a case we missed? Open an issue with the cart, coupons, expected result and exported JSON. For a new rule, include a failing example, a regression test and a description of which part Lean should prove. Edit [index.html](index.html) and [engine.js](engine.js), then run `npm test` to regenerate the standalone page.
+Found a case we missed? Open an issue with the cart, coupons, expected result and exported JSON. For a new rule, include a failing example, a regression test and a description of which part Lean should prove. Edit the [template](web/template.html), [TypeScript UI](web/ui.ts) or [Rust checkout](src/checkout.rs), then run `npm test` to regenerate the standalone page.
 
 ## License
 
@@ -74,8 +77,16 @@ Promise is released under the [MIT License](LICENSE).
 
 ## Second example · Clip duration
 
-Run `node duration.js 3000` to reproduce a synthetic boundary failure. Selection accepts a 3,000 ms clip but processing requires 3,120 ms. All 120 integer durations from 3,000 through 3,119 fail. Run `node duration.js 3120` to check the repair. A minimum above 15,000 leaves no selected clips and returns UNKNOWN.
+Run `./target/release/promise duration 3000` to reproduce a synthetic boundary failure. Selection accepts a 3,000 ms clip but processing requires 3,120 ms. All 120 integer durations from 3,000 through 3,119 fail. Run `./target/release/promise duration 3120` to check the repair. A minimum above 15,000 leaves no selected clips and returns UNKNOWN.
 
 This example enumerates 0–15,000 ms inclusive in 1 ms steps. It checks a single implication, so a stricter selection threshold can also pass. It has no Lean proof or connection to a production application.
 
-Both demos use [checkFinite](finite.js). A trusted adapter supplies a finite iterable, unique labels and a synchronous evaluation function returning one boolean per rule or null when inapplicable. The checker counts each failure and retains the first lowest-ranked example. Adapters own domain coverage and must supply stable snapshots.
+Both demos use [Rust rule aggregation](src/lib.rs). The former internal finite.js API has been removed. The Node contract adapter forwards decisions to Rust via WebAssembly. The checker counts each failure and retains the first lowest-ranked example. Adapters own domain coverage and must supply stable snapshots.
+
+
+## Build and verification boundaries
+
+- [Rust](src/) implements the checkout, contract validation, rule evaluation and native CLI. Release builds check integer overflow.
+- [TypeScript](web/bridge.ts) calls the same crate via a synchronous WebAssembly interface. Node entry points remain available after the build.
+- The checkout model is checked by Lean. The default Wasm checkout is compared with Lean on all 31,104 inputs. The native CLI and Wasm reports are compared across all 64 fault settings. These comparisons do not prove compiler correctness.
+- Run `npm run test:browser` with Google Chrome installed to exercise offline replay and repair on two viewport sizes. CI runs this after rebuilding. The video shows the original checkout interaction.

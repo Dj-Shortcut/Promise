@@ -1,0 +1,17 @@
+[package]
+name = "promise-checkout"
+version = "0.3.0-alpha.1"
+edition = "2021"
+license = "MIT"
+[lib]
+crate-type = ["cdylib", "rlib"]
+[[bin]]
+name = "promise"
+path = "src/main.rs"
+[dependencies]
+serde = {version="1", features=["derive"]}
+serde_json = "1"
+[profile.release]
+opt-level = "s"
+overflow-checks = true
+strip = true

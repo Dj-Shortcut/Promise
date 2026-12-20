@@ -4,8 +4,8 @@ Start with a small reproducible rule. For checkout, include quantities in catalo
 
 ## Before opening a pull request
 
-1. Use Node 22 or newer and Lean 4.14.0 as pinned in lean-toolchain.
-2. Run `node test.js` while iterating and `npm test` before submitting. Check the generated HTML and report diff. Never update report hashes by hand.
+1. Install stable Rust and the wasm32-unknown-unknown target. Run `npm ci`. Use Node 22 or newer and Lean 4.14.0 as pinned in lean-toolchain.
+2. Run `npm run build && node test.js` while iterating and `npm test` before submitting. Check the generated HTML and report diff. Never update report hashes by hand.
 3. Include a failing example, a repaired example and at least one boundary case. Document changes to the input domain or approved rules separately from code fixes.
 4. Describe which statements Lean proves, which inputs were enumerated and which integrations remain untested. An uncovered rule must block approval.
 

@@ -3,10 +3,17 @@
   "axioms": "'Promise.checkoutRules' depends on axioms: [propext, Quot.sound]\n'Promise.uncappedFails' does not depend on any axioms",
   "hashes": {
     "Checkout.lean": "f1f17843e43400689f908b19c9db1a0cc95b5c76c2c1cdb27f7fe9bfd187345e",
-    "finite.js": "a6195df98120e58829c96b589dc0b7cacdcce14a8c9cb03dcf683c59c68e15dd",
-    "engine.js": "497649c6dfc4756b88488e6cd1ac850f9449f50b7607faac68cbe7499d1622c3",
+    "src/lib.rs": "69a2469d8e33a6571d58ddd258e520241185d7d4827fce91f3353fdc351957e3",
+    "src/checkout.rs": "188063680ac0725f1c810de321370383801d15f6ffde0dd385136f7791994e2b",
+    "src/decision.rs": "132969eac60f0e81e69d52f942e597e4524f951c8d0051a079ae62fc400ae817",
+    "Cargo.lock": "90fd4a27f8c970a9df322455ece3c29c8710c1e0ab6bc07dfa84d8bbf44fe4fa",
+    "Cargo.toml": "3f746f57e487b488c16eb2f50294a02a19ae20b446b7cde359a997009f09531c",
+    "web/bridge.ts": "e2d91e936cea70a82a1aaa39935e0bdb3c09a9646788294f4e25b64edbbd270c",
+    "target/wasm32-unknown-unknown/release/promise_checkout.wasm": "d21d356e680174683611c29cfc39a878c2851b3620dad45516a652656f0e4455",
+    "dist/bridge.js": "a6527b5bc85a68a3a1e0934924c7dbdfb49ebb2b13486691b1833a80a8b33914",
+    "engine.js": "9d03a3dd4c68b0b9f73a67595dcf0caaa25fd9533c2bbf7a3936b772b4e703a0",
     "candidate.json": "bee3b5cac12b9d8d61326e303698a8354a07f0cb3c1c6894c9d3a4b7f9b04f19",
-    "lean-check.js": "5f5fc7481f61d4610aef70734e47b1c931917003f3671fb57c5581f4a5ad32e1"
+    "lean-check.js": "d2949a3d5b32b0ce57f435c617351389a827cae96b7ee7e142f218da74fd38d6"
   },
   "contract": {
     "cap": 50,

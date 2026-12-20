@@ -12,7 +12,7 @@ const run=(args,input='')=>{
 fs.rmSync('proof-report.json',{force:true});
 assert.deepEqual(c,engine.standard);
 assert.deepEqual(bugs,Array(6).fill(false));
-engine.validate(c,bugs);
+
 const version=run(['--version']);
 console.log(version);
 assert.match(version,/version 4\.14\.0,/);
@@ -34,7 +34,7 @@ assert.ok(rows.startsWith(axioms+'\n'));
 const outputs=rows.slice(axioms.length+1).split('\n');
 assert.equal(outputs.length,expected.length);
 outputs.forEach((v,i)=>assert.equal(v,expected[i],'Mismatch at '+i+' input '+inputs[i]));
-const hashes=Object.fromEntries(['Checkout.lean','finite.js','engine.js','candidate.json','lean-check.js'].map(f=>
+const hashes=Object.fromEntries(['Checkout.lean','src/lib.rs','src/checkout.rs','src/decision.rs','Cargo.lock','Cargo.toml','web/bridge.ts','target/wasm32-unknown-unknown/release/promise_checkout.wasm','dist/bridge.js','engine.js','candidate.json','lean-check.js'].map(f=>
   [f,require('node:crypto').createHash('sha256').update(fs.readFileSync(f)).digest('hex')]));
 fs.writeFileSync('proof-report.json',JSON.stringify({version,axioms,hashes,contract:c,matched:outputs.length},null,2)+'\n');
-console.log('PASS   Lean model and repaired JavaScript agree on all '+outputs.length+' cases.');
+console.log('PASS   Lean model and repaired Rust/Wasm agree on all '+outputs.length+' cases.');
