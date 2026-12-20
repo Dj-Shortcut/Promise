@@ -4,13 +4,13 @@
 
 VibeCheck finds that cart, shows you how to reproduce it, and checks the repair. This small vinyl store demonstrates how a Lean 4 proof and an exhaustive JavaScript check can answer different questions about the same business rules.
 
-[Download the interactive demo](https://github.com/Dj-Shortcut/VibeCheck/raw/refs/heads/main/VibeCheck.html) · [Watch the 29-second test](demo/VC-test.mp4) · [Read the Lean proof](Checkout.lean)
+[Try the live demo](https://dj-shortcut.github.io/VibeCheck/VibeCheck.html) · [Download the interactive demo](https://github.com/Dj-Shortcut/VibeCheck/raw/refs/heads/main/VibeCheck.html) · [Watch the 29-second test](demo/VC-test.mp4) · [Read the Lean proof](Checkout.lean)
 
 [![Shortcut Records checkout showing a failed rule and a cart that reproduces it](demo/checkout.jpg)](demo/VC-test.mp4)
 
 ## Try it in a minute
 
-Open the downloaded **VibeCheck.html** in a browser. Everything runs locally. No account, server or payment details required.
+Use the live demo or open the downloaded **VibeCheck.html** in a browser. Everything runs locally. No account, server or payment details required.
 
 1. Click **Verify application**. Two of five rules pass.
 2. Click **Replay** next to a failure. The store loads the exact cart and coupons that triggered it.
