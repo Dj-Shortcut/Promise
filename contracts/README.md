@@ -2,7 +2,7 @@
 
 A contract describes constraints on inputs accepted or rejected by a separate synchronous function. [clip.json](clip.json) and [payment.json](payment.json) are valid examples. [invalid.json](invalid.json) demonstrates an unsupported version.
 
-Run this example from the repository root with Node.js.
+After `npm ci && npm run build`, run this example from the repository root with Node.js.
 
 ```js
 const {verify} = require('./contract');
@@ -24,4 +24,4 @@ The example wrongly rejects 250 cents and accepts 5,001 cents. Change the compar
 - When the decision matches **when** (accepted or rejected), compare the input on the left with **value** on the right using one of `>=`, `>`, `<=`, `<`, `==`, `!=`.
 - Bounds and values are nonnegative safe integers. At most one million inputs and two million input-rule pairs are allowed. Unknown versions, extra fields and invalid data throw before enumeration.
 
-The [validator and runner](../contract.js) consume parsed JSON and a trusted deterministic adapter. Each decision must be a boolean. Errors stop evaluation. Each rule reports its ID as label, counts and the first failing input if any. Zero applicable cases yield UNKNOWN and block approval. A pass covers the declared finite range only. The adapters and statements are not proved by Lean. The multi-input checkout keeps its original contract and proof.
+The [validator and runner](../src/decision.rs) consume parsed JSON and a trusted deterministic adapter. Each decision must be a boolean. Errors stop evaluation. Each rule reports its ID as label, counts and the first failing input if any. Zero applicable cases yield UNKNOWN and block approval. A pass covers the declared finite range only. The adapters and statements are not proved by Lean. The multi-input checkout keeps its original contract and proof.
