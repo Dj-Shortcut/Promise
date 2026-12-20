@@ -68,6 +68,10 @@ Found a case we missed? Open an issue with the cart, coupons, expected result an
 
 Promise is released under the [MIT License](LICENSE).
 
+## Decision contracts
+
+[Write a v1 contract](contracts/README.md) for a single integer input. Compare a decision function against rules in milliseconds, cents or counts.
+
 ## Second example · Clip duration
 
 Run `node duration.js 3000` to reproduce a synthetic boundary failure. Selection accepts a 3,000 ms clip but processing requires 3,120 ms. All 120 integer durations from 3,000 through 3,119 fail. Run `node duration.js 3120` to check the repair. A minimum above 15,000 leaves no selected clips and returns UNKNOWN.

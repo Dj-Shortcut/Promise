@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "domain": {"unit": "cent", "min": 0, "max": 10000},
+  "rules": [
+    {"id": "payment.minimum", "when": "accepted", "op": ">=", "value": 250},
+    {"id": "payment.maximum", "when": "accepted", "op": "<=", "value": 5000},
+    {"id": "payment.include-minimum", "when": "rejected", "op": "!=", "value": 250}
+  ]
+}
