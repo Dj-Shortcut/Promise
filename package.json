@@ -1,0 +1,1 @@
+{"name":"vibecheck-checkout","version":"0.2.0","private":true,"scripts":{"test":"node lean-check.js && node test.js && node pack.js && node smoke.js && node cli.js candidate.json"}}

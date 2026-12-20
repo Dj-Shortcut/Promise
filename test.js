@@ -1,0 +1,13 @@
+const e=require('./engine'),a=require('node:assert/strict');
+const clean=e.original.map(()=>false);
+const r=e.verify();
+a.equal(r.count,31104);
+a.deepEqual(r.results.map(x=>x.status),['PASS','FAIL','FAIL','FAIL','PASS']);
+for(const {example:x} of r.results) if(x)a.deepEqual(e.checkout(x.q,x.m,e.standard,e.original),x.out);
+a.ok(e.verify(e.standard,clean).approved);
+for(let i=0;i<6;i++)a.ok(!e.verify(e.standard,clean.map((_,j)=>j===i)).approved);
+a.equal(e.verify({...e.standard,threshold:999999},clean).results[2].status,'UNKNOWN');
+a.throws(()=>e.verify({...e.standard,cap:101}));
+a.equal(e.checkout([0,0,1,0,0],0,e.standard,clean).shipping,0);
+a.equal(e.checkout([1,0,0,0,0],3,e.standard,clean).discount,1249);
+console.log('Checks passed');

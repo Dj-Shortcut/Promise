@@ -1,0 +1,20 @@
+name: Checkout contract
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-gha-cache: false
+      - run: node lean-check.js
+      - run: node test.js
+      - run: node pack.js && node smoke.js
+      - run: node cli.js candidate.json

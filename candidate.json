@@ -1,0 +1,15 @@
+{
+  "contract": {
+    "cap": 50,
+    "threshold": 5000,
+    "fee": 499
+  },
+  "bugs": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ]
+}

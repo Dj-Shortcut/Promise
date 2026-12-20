@@ -1,0 +1,129 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VibeCheck • Checkout lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ee;color:#192725;font:15px/1.45 system-ui}main,header{max-width:1210px;margin:auto;padding:20px}header,.row,.line,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #ccc9be}strong{font-size:23px;letter-spacing:-1px}small,.tag{font:bold 11px monospace;letter-spacing:1px;text-transform:uppercase}h1{font-size:clamp(34px,5vw,62px);letter-spacing:-.06em;line-height:1;margin:20px 0 10px}p{color:#59645f;margin:8px 0 20px}button,input{font:inherit}button{border:none;border-radius:8px;padding:10px 14px;background:#eceee9;color:inherit;font-weight:600;cursor:pointer}button:hover{filter:brightness(.93)}.primary{background:#d7ff70;color:#172921}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}section,details{background:white;border:1px solid #dedfd8;border-radius:18px;padding:22px;min-width:0}h2{letter-spacing:-1px;margin:5px 0 16px;font-size:25px}.line{padding:10px 0;border-top:1px solid #eee}.line button{padding:4px 10px}.art{height:44px;width:44px;flex:none;background:radial-gradient(circle,#fff 3%,var(--c) 4% 19%,#151b1a 20% 39%,#363936 40% 42%,#161918 43% 59%,var(--c) 60%);border-radius:4px}.name{flex:1;font-size:14px}.qty{display:flex;align-items:center;gap:8px}.box{padding:15px;border-radius:12px;background:#f3f5ef;margin:14px 0}.dark{background:#172d2a;color:white;border:0}.dark .line{border-color:#38504b}.dark p{color:#bed0c9}.dark button:not(.primary){background:#304c46}.FAIL{color:#ff9986}.PASS{color:#d7ff70}.UNKNOWN{color:#ffda8b}.dark .box{background:#233e39}.tag{display:block;color:#72918a;margin-bottom:8px}summary{cursor:pointer;font-weight:bold}label{display:inline-flex;align-items:center;gap:6px;margin:5px 10px 5px 0;font-size:14px}input[type=number]{width:90px;padding:6px}input{accent-color:#286953}footer{flex-wrap:wrap;font-size:13px;color:#51655c}.bar{height:5px;border-radius:4px;background:#48615c;margin-bottom:16px}.bar div{background:#d7ff70;height:100%}#explain{color:#7a2c20;background:#ffede4}#explain:empty{display:none}.wide{width:100%}.wrap{flex-wrap:wrap}@media(max-width:800px){.grid{grid-template-columns:1fr}main,header{padding:12px}section{padding:15px}.dark{grid-row:1}.art{width:33px;height:33px}.line{gap:6px}header small{font-size:9px}}
+</style>
+<header><strong>◩ VibeCheck</strong><small>VC  /  Checkout lab</small></header>
+<main><h1>Would you ship this store?</h1>
+<p>Check every cart against five rules. Replay a failure, then apply the fix and check again.</p>
+<details><summary id="terms"></summary>
+<form id="edit"><label>Max discount % <input type="number" id="cap" required min="0" max="100" value="50"></label>
+<label>Free from € <input type="number" id="threshold" required min="0" max="10000" step=".01" value="50"></label>
+<label>Fee € <input type="number" id="fee" required min="0" max="100" step=".01" value="4.99"></label>
+<button>Confirm new contract</button></form>
+<p>Nonempty carts ship free at or above the discounted threshold. Below it, charge the exact fee. Round discounts down to cents. Never charge a negative total or accept an empty cart.</p></details>
+<div class="grid">
+<section id="shop"><span class="tag">Storefront / Simulated</span><h2>Shortcut Records</h2>
+<div id="items"></div><div id="coupons"></div><div id="bill" class="box"></div><div id="explain" class="box" role="status"></div>
+<button class="wide" id="pay">Simulate checkout</button></section>
+<section class="dark"><span class="tag">Verifier / Exhaustive enumeration</span>
+<div id="report" aria-live="polite"></div><div class="row wrap"><button class="primary" id="verify">Verify application ↗</button><button id="fix">Apply example fix</button></div>
+<div class="box"><small>Break the store</small><div id="faults"></div></div>
+<div class="row"><button id="reset">Reset demo</button><button id="save">Export JSON ↓</button></div>
+</section></div>
+<details><summary>Lean 4 · Proof scope and build results</summary><p>Build check · Lean 4.14.0 checked VC.checkoutRules for the repaired pricing model and VC.uncappedFails for stacked coupons. The repaired JavaScript matched the model on 31,104 cases at the original 50% / €50 / €4.99 settings. Browser edits run JavaScript only. The UI, JavaScript translation and deployment are outside the proof.</p></details><footer>Scope · 5 records × 0–5 copies each · 4 coupon combinations · integer cents
+<span>Local only · No payment, browser or backend verification</span></footer></main>
+<script>'use strict';
+const Engine = (() => {
+  const catalog = [
+    ['Midnight Frequencies',2499],['Artificial Memories',3499],
+    ['Afterhours',5000],['Warehouse Sessions',1999],['Sampler',1000]
+  ];
+  const labels = ['Non-negative total','Discount cap','Free shipping','Shipping fee','Empty cart blocked'];
+  const faults = ['Stack discounts without cap','Use pre-discount shipping','Exclude exact threshold','Round cap up','Allow empty checkout','Shift threshold by €1'];
+  const original = [true,true,true,false,false,false];
+  const standard = {cap:50,threshold:5000,fee:499};
+  function validate(c,b) {
+    if (![c.cap,c.threshold,c.fee].every(Number.isSafeInteger) ||
+        c.cap<0 || c.cap>100 || c.threshold<0 || c.threshold>1000000 ||
+        c.fee<0 || c.fee>10000 || b.length!==6 || !Array.from(b).every(x=>typeof x==='boolean'))
+      throw Error('Unsupported settings');
+  }
+  // Shared by the storefront and the exhaustive checker.
+  function checkout(q,m,c,b) {
+    const gross = q.reduce((s,n,i)=>s+n*catalog[i][1],0);
+    const requested = Math.floor(gross*30*((m&1)+(m>>1))/100);
+    const limit = (b[3]?Math.ceil:Math.floor)(gross*c.cap/100);
+    const discount = b[0]?requested:Math.min(requested,limit);
+    const net = gross-discount;
+    const base = b[1]?gross:net;
+    const threshold = c.threshold+(b[5]?100:0);
+    const free = b[2]?base>threshold:base>=threshold;
+    const shipping = free || !gross ? 0 : c.fee;
+    return {gross,discount,net,shipping,total:net+shipping,allowed:b[4]||gross>0};
+  }
+  function verify(c=standard,b=original) {
+    validate(c,b);
+    const results = labels.map(label=>({label,failures:0,applicable:0,example:null}));
+    const q = Array(catalog.length).fill(0);
+    let count=0;
+    for(let i=0;i<6**q.length;i++){
+      let k=i, gross=0;
+      for(let j=0;j<q.length;j++){
+        q[j]=k%6; k=Math.floor(k/6); gross+=q[j]*catalog[j][1];
+      }
+      for(let m=0;m<4;m++){
+        count++;
+        const out=checkout(q,m,c,b);
+        const net=gross-out.discount;
+        const checks=[
+          out.total>=0,
+          out.discount*100<=gross*c.cap,
+          gross && net>=c.threshold ? out.shipping===0:null,
+          gross && net<c.threshold ? out.shipping===c.fee:null,
+          !gross ? !out.allowed:null
+        ];
+        checks.forEach((ok,j)=>{
+          if(ok===null)return;
+          const r=results[j]; r.applicable++;
+          if(!ok){
+            r.failures++;
+            const target=[0,10000,c.threshold,6000,0][j];
+            if(!r.example || Math.abs(gross-target)<Math.abs(r.example.out.gross-target))
+              r.example={q:q.slice(),m,out};
+          }
+        });
+      }
+    }
+    for(const r of results) r.status=r.failures?'FAIL':r.applicable?'PASS':'UNKNOWN';
+    return {contract:{...c},bugs:b.slice(),catalog,count,results,approved:results.every(r=>r.status==='PASS')};
+  }
+  return {verify,checkout,catalog,labels,faults,original,standard,validate};
+})();
+if(typeof module!=='undefined') module.exports=Engine;
+</script>
+<script>
+const $=id=>document.getElementById(id), E=Engine, money=x=>'€'+(x/100).toFixed(2);
+let c={...E.standard},b=E.original.slice(),q=[1,0,0,0,0],m=0,r,version=1;
+function cart(){
+ $('items').innerHTML=E.catalog.map(([name,price],i)=>`<div class="line"><div class="art" style="--c:${['#ff804d','#b9acff','#b3dc56','#ffb7ce','#79cbd5'][i]}"></div><div class="name"><b>${name}</b><br>${money(price)}</div><div class="qty"><button aria-label="Remove ${name}" onclick="change(${i},-1)">−</button>${q[i]}<button aria-label="Add ${name}" onclick="change(${i},1)">+</button></div></div>`).join('');
+ $('coupons').innerHTML=['WELCOME30','VIP30'].map((s,i)=>`<label><input type="checkbox" ${m&(1<<i)?'checked':''} onchange="m^=${1<<i};cart()">${s} · 30%</label>`).join('');
+ const a=E.checkout(q,m,c,b);
+ $('bill').innerHTML=['Subtotal','Discount','Shipping','Total'].map((s,i)=>`<div class="row"><span>${s}</span><b>${money([a.gross,-a.discount,a.shipping,a.total][i])}</b></div>`).join('');
+ $('pay').disabled=!a.allowed;$('explain').textContent='';
+}
+function change(i,d){q[i]=Math.max(0,Math.min(5,q[i]+d));cart()}
+function replay(i){
+ const x=r.results[i].example;q=x.q.slice();m=x.m;cart();
+ const a=x.out;
+ $('explain').textContent=['Total below zero.', 'Discount is '+money(a.discount)+'. Maximum allowed: '+money(Math.floor(a.gross*c.cap/100))+'.','Shipping should be free at '+money(a.net)+'.','Shipping should cost '+money(c.fee)+' at '+money(a.net)+' after discounts.','Checkout is enabled with no items.'][i];
+ $('explain').scrollIntoView({block:'center',behavior:'smooth'});
+}
+function draw(run){
+ cart();
+ $('terms').textContent='Contract v'+version+'   ·   '+c.cap+'% cap   /   Free from '+money(c.threshold)+'   /   Shipping '+money(c.fee);
+ $('faults').innerHTML=E.faults.map((s,i)=>`<label><input type="checkbox" ${b[i]?'checked':''} onchange="b[${i}]=this.checked;draw(true)">${s}</label>`).join('');
+ r=run?E.verify(c,b):null;$('save').disabled=!r;
+ const passed=r?r.results.filter(x=>x.status==='PASS').length:0;
+ $('report').innerHTML=`<h2 class="${!r?'':r.approved?'PASS':'FAIL'}">${!r?'Awaiting verification':r.approved?'✓ Demo gate approved':'× Demo gate blocked'}</h2><p>${r?passed+'/5 passed across '+r.count.toLocaleString('en-US')+' carts and coupon sets':'Run all 31,104 combinations locally.'}</p><div class="bar"><div style="width:${passed*20}%"></div></div>`+E.labels.map((s,i)=>{
+ const t=r?.results[i];return `<div class="line"><div>0${i+1} &nbsp; ${s}<br><small class="${t?.status}">${t?t.status+(t.failures?' · '+t.failures+' failures':t.applicable?'':' · no applicable carts'):'Unchecked'}</small></div>${t?.example?'<button onclick="replay('+i+')">Replay →</button>':''}</div>`
+ }).join('')+'<br>';
+}
+$('pay').onclick=()=>$('explain').textContent='Simulated only. No order was placed.';
+$('edit').onsubmit=event=>{event.preventDefault();c={cap:+$('cap').value,threshold:Math.round($('threshold').value*100),fee:Math.round($('fee').value*100)};version++;draw(true)};
+$('verify').onclick=()=>draw(true);
+$('fix').onclick=()=>{b.fill(false);draw(true)};
+$('reset').onclick=()=>{c={...E.standard};version=1;$('edit').reset();b=E.original.slice();q=[1,0,0,0,0];m=0;draw(false)};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r,null,2)],{type:'application/json'}));a.download='verification.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+draw(false);
+</script></html>

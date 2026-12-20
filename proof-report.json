@@ -1,0 +1,16 @@
+{
+  "version": "Lean (version 4.14.0, x86_64-unknown-linux-gnu, commit 410fab728470, Release)",
+  "axioms": "'VC.checkoutRules' depends on axioms: [propext, Quot.sound]\n'VC.uncappedFails' does not depend on any axioms",
+  "hashes": {
+    "Checkout.lean": "5c12ffd4d436bb41e739299f357d2b011c75bf7de6572840b136ba691c449f11",
+    "engine.js": "490738aea59ce72c91532e7e5d6ed0f85242131f79f52f63ffb63d542ae058e8",
+    "candidate.json": "bee3b5cac12b9d8d61326e303698a8354a07f0cb3c1c6894c9d3a4b7f9b04f19",
+    "lean-check.js": "d68ce6d144906cbcdc05f49e4ad50e3cac7ed8917b18c75592911f3f577271f8"
+  },
+  "contract": {
+    "cap": 50,
+    "threshold": 5000,
+    "fee": 499
+  },
+  "matched": 31104
+}
