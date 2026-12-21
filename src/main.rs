@@ -6,11 +6,12 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 const HELP: &str = "promise [candidate.json] [--html]
 promise demo [--html]
 promise duration [minimum-ms] [--html]
+promise diff BASELINE CANDIDATE
 promise lean CONTRACT UNIT LOW HIGH
 promise replay duration MINIMUM
 promise replay checkout RULE CAP THRESHOLD FEE MASK
 
-0 pass or generated source, 1 violation, 2 invalid invocation, 3 uncovered rule.
+0 pass, unchanged or generated source, 1 violation or review needed, 2 invalid invocation, 3 uncovered rule.
 Run Lean separately to check generated source.";
 
 fn checkout(mut report: Value) -> Value {
@@ -92,6 +93,13 @@ fn run() -> Result<u8> {
         ["--help"] => {
             println!("{HELP}");
             return Ok(0);
+        }
+        ["diff", baseline, candidate] if !html => {
+            let old: Contract = serde_json::from_slice(&fs::read(baseline)?)?;
+            let new: Contract = serde_json::from_slice(&fs::read(candidate)?)?;
+            let diff = old.diff(&new)?;
+            println!("{}", serde_json::to_string_pretty(&diff)?);
+            return Ok(u8::from(diff["reviewRequired"] == true));
         }
         ["lean", file, unit, low, high] if !html => {
             let c: Contract = serde_json::from_slice(&fs::read(file)?)?;

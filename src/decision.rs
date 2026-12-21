@@ -94,6 +94,78 @@ impl Contract {
         }
         Ok(())
     }
+    // Each bit denotes one locally permitted outcome. A zero mask is a contradiction.
+    fn permitted(&self, x: u64) -> u8 {
+        let mut mask = 3;
+        for rule in &self.rules {
+            if !rule.op.test(x, rule.value) {
+                mask &= match rule.when {
+                    Decision::Accepted => 2,
+                    Decision::Rejected => 1,
+                };
+            }
+        }
+        mask
+    }
+
+    pub fn diff(&self, next: &Self) -> Result<Value> {
+        self.validate()?;
+        next.validate()?;
+        let d = &self.domain;
+        if d.unit != next.domain.unit || d.min != next.domain.min || d.max != next.domain.max {
+            return Err("Domain or unit changed. Review the scope separately".into());
+        }
+        let describe = |mask| match mask {
+            1 => "must_accept",
+            2 => "must_reject",
+            _ => "either",
+        };
+        let mut ranges = Vec::new();
+        let mut changed = 0;
+        let mut start = d.min;
+        let mut last = (0, 0);
+        let mut flush = |(before, after), first, end| {
+            if before != after {
+                changed += end - first;
+                ranges.push(json!({"first":first,"last":end-1,
+                    "before":describe(before),"after":describe(after)}));
+            }
+        };
+        let mut possible = (0, 0);
+        for x in d.min..=d.max {
+            let pair = (self.permitted(x), next.permitted(x));
+            if pair.0 == 0 || pair.1 == 0 {
+                let side = if pair.0 == 0 { "baseline" } else { "candidate" };
+                return Err(format!("No decision permitted in {side} at {x}"));
+            }
+            possible.0 |= pair.0;
+            possible.1 |= pair.1;
+            if pair != last {
+                flush(last, start, x);
+                start = x;
+                last = pair;
+            }
+        }
+        flush(last, start, d.max + 1);
+        // The verifier also requires each referenced branch to be exercised.
+        let coverage = |contract: &Self, outcomes: u8, side: &str| -> Result<Value> {
+            let accepted = contract.rules.iter().any(|r| r.when == Decision::Accepted);
+            let rejected = contract.rules.iter().any(|r| r.when == Decision::Rejected);
+            if (accepted && outcomes & 1 == 0)
+                || (rejected && outcomes & 2 == 0)
+                || (accepted && rejected && d.min == d.max)
+            {
+                return Err(format!("Impossible branch coverage in {side}"));
+            }
+            Ok(json!({"accepted":accepted,"rejected":rejected}))
+        };
+        let before = coverage(self, possible.0, "baseline")?;
+        let after = coverage(next, possible.1, "candidate")?;
+        Ok(json!({"domain":d,"changedInputs":changed,"ranges":ranges,
+            "requiredCoverage":{"before":before,"after":after},
+            "reviewRequired":changed != 0 || before != after}))
+    }
+
     pub fn decisions(&self, unit: Unit, answers: &[bool]) -> Result<Value> {
         self.validate()?;
         if answers.len() as u64 != self.domain.max - self.domain.min + 1 {

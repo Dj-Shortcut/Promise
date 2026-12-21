@@ -24,6 +24,9 @@ expect() {
   if [[ "$actual" != "$required" ]]; then cat error.log; exit 1; fi
 }
 expect 0 candidate.json
+expect 0 diff install/contracts/payment.json install/contracts/payment.json
+expect 1 diff install/contracts/payment.json install/contracts/payment-revised.json
+expect 2 diff install/contracts/payment.json install/contracts/clip.json
 expect 1 broken.json
 expect 1 demo
 expect 1 duration 3000
