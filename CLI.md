@@ -32,6 +32,20 @@ Each failing CLI rule includes an example and evidence.replay. The command recom
     promise lean contracts/clip.json ms 3120 15000 > Clip.lean && lean Clip.lean
     promise lean contracts/payment.json cent 250 5000 > Payment.lean && lean Payment.lean
 
-Use Lean 4.14.0. Generation exit 0 means source was emitted. Only a successful Lean run checks the proof. Compare the statements with the reviewed examples under proofs. The adapter accepts exactly the inclusive interval LOW through HIGH in the declared unit. Each theorem requires a witness for its branch and proves the comparison over the contract domain. An impossible branch or a wrong threshold produces a failing Lean file. Unsupported syntax or a mismatched unit exits 2 before generation.
+Use Lean 4.36.0. Generation exit 0 means source was emitted. Only a successful Lean run checks the proof. Compare the statements with the reviewed examples under proofs. The adapter accepts exactly the inclusive interval LOW through HIGH in the declared unit. Each theorem requires a witness for its branch and proves the comparison over the contract domain. An impossible branch or a wrong threshold produces a failing Lean file. Unsupported syntax or a mismatched unit exits 2 before generation.
 
 This demonstrates the interval model. It does not prove a callback implements that interval, that the contract captures human intent, or that a deployed application enforces it.
+
+## Compare two decision contracts (unreleased)
+
+    promise diff contracts/payment.json contracts/payment-revised.json
+
+The example exits 1. At 5,001 cents the baseline requires rejection and the revision allows either decision. Check whether the shop intended that change. To check the actual implementation, run the [adapter checks](contracts/README.md) separately.
+
+The command compares v1 rules over every integer in a shared domain. Each inclusive range lists the old and new local constraints (`must_accept`, `must_reject`, or `either`). Global coverage is reported separately. Every branch with rules must run at least once. Changing that requirement triggers review even if no local constraint changes.
+
+- Exit 0 means the local constraints and required coverage match. IDs, rule order and redundant comparisons can differ.
+- Exit 1 requests review. A change can be intentional. The command never approves a revision or overwrites the baseline.
+- Exit 2 stops comparison for invalid inputs, different units or bounds, impossible coverage or contradictory rules.
+
+Use a separately trusted baseline. This finite Rust comparison does not authenticate the files, infer intent or generate a Lean proof.

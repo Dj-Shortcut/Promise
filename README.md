@@ -43,7 +43,7 @@ The theorem starts with a gross amount and coupon count. Catalog pricing, coupon
 
 ## Run the checks yourself
 
-Install [Node.js 22+](https://nodejs.org/) and [elan](https://github.com/leanprover/elan). The [toolchain file](lean-toolchain) selects Lean 4.14.0. Install stable Rust with rustup. TypeScript and Playwright are development dependencies. The standalone HTML embeds the compiled Rust engine and requires no installation.
+Install [Node.js 22+](https://nodejs.org/) and [elan](https://github.com/leanprover/elan). The [toolchain file](lean-toolchain) selects Lean 4.36.0. Install stable Rust with rustup. TypeScript and Playwright are development dependencies. The standalone HTML embeds the compiled Rust engine and requires no installation.
 
 ```sh
 git clone https://github.com/Dj-Shortcut/Promise.git
@@ -98,3 +98,7 @@ Both demos use [Rust rule aggregation](src/lib.rs). The former internal finite.j
 - [TypeScript](web/bridge.ts) calls the same crate via a synchronous WebAssembly interface. Node entry points remain available after the build.
 - The checkout model is checked by Lean. The default Wasm checkout is compared with Lean on all 31,104 inputs. The native CLI and Wasm reports are compared across all 64 fault settings. These comparisons do not prove compiler correctness.
 - Run `npm run test:browser` with Google Chrome installed to exercise offline replay and repair on two viewport sizes. CI runs this after rebuilding. The video shows the original checkout interaction.
+
+## Research
+
+See the [automated interval benchmark](benchmark/README.md) for reproduction steps, results and limits.

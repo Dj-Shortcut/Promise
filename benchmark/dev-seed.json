@@ -1,0 +1,12 @@
+{
+  "split": "dev",
+  "mode": "seed",
+  "scenarios": 60,
+  "correctApproved": 12,
+  "falseApprovals": 0,
+  "caught": 120,
+  "abstained": 528,
+  "ambiguousDeferred": 60,
+  "wrongTemplates": 0,
+  "misses": {}
+}

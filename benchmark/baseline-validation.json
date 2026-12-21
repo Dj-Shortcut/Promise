@@ -1,0 +1,17 @@
+{
+  "split": "validation",
+  "mode": "baseline",
+  "scenarios": 20,
+  "correctApproved": 20,
+  "falseApprovals": 80,
+  "caught": 120,
+  "abstained": 0,
+  "ambiguousDeferred": 0,
+  "wrongTemplates": 0,
+  "misses": {
+    "excludeHigh": 20,
+    "onlyLow": 20,
+    "hole": 20,
+    "endpoints": 20
+  }
+}

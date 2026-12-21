@@ -1,0 +1,12 @@
+{
+  "split": "validation",
+  "mode": "expanded",
+  "scenarios": 20,
+  "correctApproved": 20,
+  "falseApprovals": 0,
+  "caught": 200,
+  "abstained": 0,
+  "ambiguousDeferred": 20,
+  "wrongTemplates": 0,
+  "misses": {}
+}

@@ -1,19 +1,19 @@
 {
-  "version": "Lean (version 4.14.0, arm64-apple-darwin23.6.0, commit 410fab728470, Release)",
+  "version": "Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
   "axioms": "'Promise.checkoutRules' depends on axioms: [propext, Quot.sound]\n'Promise.uncappedFails' does not depend on any axioms",
   "hashes": {
-    "Checkout.lean": "f1f17843e43400689f908b19c9db1a0cc95b5c76c2c1cdb27f7fe9bfd187345e",
+    "Checkout.lean": "eeac3f23c776674433a3ee8f3762eb3065285dd2f2e80b59eaed54fcb1b98b43",
     "src/lib.rs": "69a2469d8e33a6571d58ddd258e520241185d7d4827fce91f3353fdc351957e3",
     "src/checkout.rs": "188063680ac0725f1c810de321370383801d15f6ffde0dd385136f7791994e2b",
-    "src/decision.rs": "3e5cde42b61c9641f5fd981766acb6ae020757becf01774e3a1b398c541b6213",
+    "src/decision.rs": "f37c3dd31adb30bfc6a72a868ff0c7f37d7fb98177aeb5ea086c0500be5a46f5",
     "Cargo.lock": "1cab6909579ca45777f1f128dcda857df7de6c8a3bda04f1516d5b5f6bab90d5",
     "Cargo.toml": "b145c8bc86c08f07324e8b82481b3f7fdf9670f2070edd8e1de4f8a896329989",
     "web/bridge.ts": "e2d91e936cea70a82a1aaa39935e0bdb3c09a9646788294f4e25b64edbbd270c",
-    "target/wasm32-unknown-unknown/release/promise_checkout.wasm": "d21d356e680174683611c29cfc39a878c2851b3620dad45516a652656f0e4455",
+    "target/wasm32-unknown-unknown/release/promise_checkout.wasm": "735c49a5456ea4e241cb935f7f8a13d36efdb159c7971033b43fd8ce6dd06d37",
     "dist/bridge.js": "a6527b5bc85a68a3a1e0934924c7dbdfb49ebb2b13486691b1833a80a8b33914",
     "engine.js": "9d03a3dd4c68b0b9f73a67595dcf0caaa25fd9533c2bbf7a3936b772b4e703a0",
     "candidate.json": "bee3b5cac12b9d8d61326e303698a8354a07f0cb3c1c6894c9d3a4b7f9b04f19",
-    "lean-check.js": "d2949a3d5b32b0ce57f435c617351389a827cae96b7ee7e142f218da74fd38d6"
+    "lean-check.js": "4323fa0dd2487b4ff6f45a1a6722bdaaae98f18a9076d0db8ef7eaf4f22c83c7"
   },
   "contract": {
     "cap": 50,

@@ -46,7 +46,7 @@ def main : IO Unit := do
   repeat
     let line ← input.getLine
     if line.isEmpty then break
-    let [g,k,c,t,f] := (line.trim.splitOn " ").filterMap String.toNat?
+    let [g,k,c,t,f] := (line.trimAscii.toString.splitOn " ").filterMap String.toNat?
       | throw (IO.userError "bad vector")
     let d := Promise.discount g k c
     let n := g - d

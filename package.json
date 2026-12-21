@@ -4,8 +4,10 @@
   "private": true,
   "scripts": {
     "build": "cargo build --locked --release && cargo build --locked --release --lib --target wasm32-unknown-unknown && tsc",
-    "test": "npm run build && cargo test --locked && node lean-check.js && node test.js && node tests/parity.js && node tests/generation.js && node pack.js && node smoke.js && node cli.js candidate.json",
-    "test:browser": "node tests/browser.js"
+    "test": "npm run build && cargo test --locked && node lean-check.js && node test.js && node tests/parity.js && node tests/diff.js && node tests/generation.js && node pack.js && node smoke.js && node cli.js candidate.json",
+    "test:browser": "node tests/browser.js",
+    "build:review": "tsc research/review.ts --strict --module commonjs --target es2022 --outDir dist",
+    "benchmark": "npm run build:review && bash scripts/check-benchmark.sh"
   },
   "license": "MIT",
   "devDependencies": {
