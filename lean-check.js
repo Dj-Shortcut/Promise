@@ -15,7 +15,7 @@ assert.deepEqual(bugs,Array(6).fill(false));
 
 const version=run(['--version']);
 console.log(version);
-assert.match(version,/version 4\.14\.0,/);
+assert.match(version,/version 4\.36\.0,/);
 const axioms=run(['Checkout.lean']);
 console.log(axioms);
 assert.equal(axioms,"'Promise.checkoutRules' depends on axioms: [propext, Quot.sound]\n'Promise.uncappedFails' does not depend on any axioms");

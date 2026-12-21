@@ -1,0 +1,12 @@
+{
+  "split": "dev",
+  "mode": "expanded",
+  "scenarios": 60,
+  "correctApproved": 60,
+  "falseApprovals": 0,
+  "caught": 600,
+  "abstained": 0,
+  "ambiguousDeferred": 60,
+  "wrongTemplates": 0,
+  "misses": {}
+}

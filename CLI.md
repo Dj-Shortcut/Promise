@@ -32,6 +32,6 @@ Each failing CLI rule includes an example and evidence.replay. The command recom
     promise lean contracts/clip.json ms 3120 15000 > Clip.lean && lean Clip.lean
     promise lean contracts/payment.json cent 250 5000 > Payment.lean && lean Payment.lean
 
-Use Lean 4.14.0. Generation exit 0 means source was emitted. Only a successful Lean run checks the proof. Compare the statements with the reviewed examples under proofs. The adapter accepts exactly the inclusive interval LOW through HIGH in the declared unit. Each theorem requires a witness for its branch and proves the comparison over the contract domain. An impossible branch or a wrong threshold produces a failing Lean file. Unsupported syntax or a mismatched unit exits 2 before generation.
+Use Lean 4.36.0. Generation exit 0 means source was emitted. Only a successful Lean run checks the proof. Compare the statements with the reviewed examples under proofs. The adapter accepts exactly the inclusive interval LOW through HIGH in the declared unit. Each theorem requires a witness for its branch and proves the comparison over the contract domain. An impossible branch or a wrong threshold produces a failing Lean file. Unsupported syntax or a mismatched unit exits 2 before generation.
 
 This demonstrates the interval model. It does not prove a callback implements that interval, that the contract captures human intent, or that a deployed application enforces it.

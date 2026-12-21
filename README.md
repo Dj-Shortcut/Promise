@@ -43,7 +43,7 @@ The theorem starts with a gross amount and coupon count. Catalog pricing, coupon
 
 ## Run the checks yourself
 
-Install [Node.js 22+](https://nodejs.org/) and [elan](https://github.com/leanprover/elan). The [toolchain file](lean-toolchain) selects Lean 4.14.0. Install stable Rust with rustup. TypeScript and Playwright are development dependencies. The standalone HTML embeds the compiled Rust engine and requires no installation.
+Install [Node.js 22+](https://nodejs.org/) and [elan](https://github.com/leanprover/elan). The [toolchain file](lean-toolchain) selects Lean 4.36.0. Install stable Rust with rustup. TypeScript and Playwright are development dependencies. The standalone HTML embeds the compiled Rust engine and requires no installation.
 
 ```sh
 git clone https://github.com/Dj-Shortcut/Promise.git
