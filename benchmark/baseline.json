@@ -1,0 +1,17 @@
+{
+  "split": "dev",
+  "mode": "baseline",
+  "scenarios": 60,
+  "correctApproved": 60,
+  "falseApprovals": 240,
+  "caught": 360,
+  "abstained": 0,
+  "ambiguousDeferred": 0,
+  "wrongTemplates": 0,
+  "misses": {
+    "excludeHigh": 60,
+    "onlyLow": 60,
+    "hole": 60,
+    "endpoints": 60
+  }
+}
