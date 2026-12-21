@@ -47,3 +47,19 @@ export function compare(band:Band,accept:(x:number)=>boolean){
   }
   return {approved:failures===0,failures,example};
 }
+
+// Distinguishing inputs only. Never resolve an ambiguous sentence automatically.
+export function contrasts(text:string) {
+  const limits=ambiguous(text);
+  if(!limits)return null;
+  const {low,high}=limits;
+  const inputs=[...new Set([low-1,low,low+1,high-1,high,high+1])]
+    .filter(x=>x>=0&&x<=10000).sort((a,b)=>a-b);
+  return inputs.map(cent=>({
+    cent,
+    closed:cent>=low&&cent<=high,
+    open:cent>low&&cent<high,
+    lowerOnly:cent>=low&&cent<high,
+    upperOnly:cent>low&&cent<=high
+  }));
+}

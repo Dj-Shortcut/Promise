@@ -10,3 +10,4 @@ for split in dev validation; do
     node benchmark/score.mjs "$split" "$mode" | diff -u "benchmark/$split-$mode.json" -
   done
 done
+node tests/interval.mjs
